@@ -1,0 +1,52 @@
+.gitignore
+  h_7cac0889b2f89d 1-9
+.python-version
+  h_7cac0889b2f89d 1
+CLAUDE.md
+  h_7cac0889b2f89d 1-57
+README.md
+  h_7cac0889b2f89d 1-78
+implementation-notes.md
+  h_7cac0889b2f89d 1-105
+main.py
+  h_7cac0889b2f89d 1-6
+notebooks/00_prepare_cog.ipynb
+  h_7cac0889b2f89d 1-450
+notebooks/01_eda.ipynb
+  h_7cac0889b2f89d 1-1968
+notebooks/02_crown_delineation/01_watershed.ipynb
+  h_7cac0889b2f89d 1-574
+notebooks/02_crown_delineation/02_sam.ipynb
+  h_7cac0889b2f89d 1-591
+notebooks/02_crown_delineation/03_deepforest.ipynb
+  h_7cac0889b2f89d 1-1302
+notebooks/02_crown_delineation/04_detectree2.ipynb
+  h_7cac0889b2f89d 1-6904
+notebooks/03_canopy_gaps.ipynb
+  h_7cac0889b2f89d 1-517
+notebooks/04_gps_summary.ipynb
+  h_7cac0889b2f89d 1-638
+pyproject.toml
+  h_7cac0889b2f89d 1-47
+src/caribbean_forest/crowns.py
+  h_7cac0889b2f89d 1-114
+src/caribbean_forest/gps.py
+  h_7cac0889b2f89d 1-49
+src/caribbean_forest/io.py
+  h_7cac0889b2f89d 1-99
+src/caribbean_forest/tiles.py
+  h_7cac0889b2f89d 1-85
+uv.lock
+  h_7cac0889b2f89d 1-3294
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a2f62e6ab6036e83b801626fa3643c83cc104f88",
+  "prompts": {},
+  "humans": {
+    "h_7cac0889b2f89d": {
+      "author": "albert cheng <musicmilif@users.noreply.github.com>"
+    }
+  }
+}
