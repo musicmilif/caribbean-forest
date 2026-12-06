@@ -1,0 +1,47 @@
+[project]
+name = "caribbean-forest"
+version = "0.1.0"
+description = "Tree-crown delineation from RGB drone orthomosaics (Talamanca, Costa Rica)"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "deepforest>=2.1.0",
+    "detectree2>=2.1.2",
+    "detectron2",
+    "fiona>=1.10.1",
+    "geopandas>=1.2.1",
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "opencv-python-headless>=5.1.0.95",
+    "pandas>=3.1.2",
+    "pycocotools>=2.0.11",
+    "pyogrio>=0.13.0",
+    "rasterio>=1.4.4",
+    "rtree>=1.4.1",
+    "scikit-image>=0.26.0",
+    "scipy>=1.18.1",
+    "segment-geospatial>=1.6.0",
+    "setuptools<81",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+]
+
+[tool.uv.workspace]
+members = []
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.extra-build-dependencies]
+# ponytail: detectron2 setup.py imports torch; keep this pin equal to the runtime torch version
+detectron2 = ["torch==2.15.0", "setuptools", "wheel"]
+
+[tool.uv.sources]
+detectron2 = { git = "https://github.com/facebookresearch/detectron2.git" }
