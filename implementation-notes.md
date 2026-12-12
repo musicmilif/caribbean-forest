@@ -69,31 +69,31 @@ Run the notebooks with `uv run jupyter lab`, in this order: `00_prepare_cog` →
 
 | Goal | Verdict | What's missing |
 |---|---|---|
-| 1. Crown delineation and size | **Feasible.** detectree2 gives plausible crown outlines on all 12 sample tiles. | **Hand-labelled crowns**: accuracy is unmeasured until they exist. No height model, so touching crowns of similar colour can merge. |
+| 1. Crown delineation and size | **Feasible.** detectree2 gives plausible crown outlines on all 18 sample tiles. | **Hand-labelled crowns**: accuracy is unmeasured until they exist. No height model, so touching crowns of similar colour can merge. |
 | 2. Gaps ≥ 2 m | **Partly feasible.** Shadowed holes, pasture and clearings are found. | **Height data (DSM)** to tell real gaps from lower canopy; **labelled gaps**. The result depends on crown recall: ~50% of forest has no crown polygon, but only ~5–10% is flagged as gap. |
 | 3. Metrics around GPS points | **Code ready; data missing.** Runs on synthetic points. | **Sloth GPS points** (with CRS, accuracy, timestamps). |
 
 ### Ask the stakeholder for
 1. **Photogrammetry DSM / point cloud.** It's a by-product of making the orthomosaic, and the single biggest improvement for both goals.
-2. **Labels** for the 12 tiles in `processed/sample_tiles/`, drawn into `labels/crowns.gpkg` and `labels/gaps.gpkg`. Instructions are in `00_prepare_cog.ipynb`.
+2. **Labels** for the 18 tiles in `processed/sample_tiles/`, drawn into `labels/crowns.gpkg` and `labels/gaps.gpkg`. Instructions are in `00_prepare_cog.ipynb`.
 3. Sloth GPS points.
-4. `puertoViejo-puntaCocles12cm.tif`.
+4. ~~`puertoViejo-puntaCocles12cm.tif`~~ delivered 2026-12-12.
 5. The LCLUC legend.
 6. Flight date and time.
 
-### Crown method comparison (12 sample tiles, no labels yet, so this is visual judgement)
+### Crown method comparison (18 sample tiles, 3 sites, no labels yet, so this is visual judgement)
 
 | Method | Crowns | Crowns/ha | Cover % | Median area m² | Verdict |
 |---|---|---|---|---|---|
-| watershed | 1851 | 102 | 94 | 74 | Partitions all vegetation, so cover ≈ 100% by construction and it can't leave gaps. Boundaries are often arbitrary. Baseline only. |
-| sam (vit_b) | 1558 | 86 | 47 | 31 | Good edges. Splits big crowns, keeps light roofs, skips star-shaped palms (roundness filter). |
-| deepforest (patch 800) | 792 | 44 | 43 | 80 (box) | Boxes only. At the default patch 400 it sees only crown fragments (median 12 m²); 800 fixes the scale. |
-| **detectree2** | 811 | 45 | 46 | 68 | **Best visually.** Smooth outlines, big emergents and palms included, houses and clearings ignored. Misses some shaded crowns. **Default for notebooks 03/04.** |
+| watershed | 2765 | 102 | 92 | 71 | Partitions all vegetation, so cover ≈ 100% by construction and it can't leave gaps. Boundaries are often arbitrary. Baseline only. |
+| sam (vit_b) | 2105 | 77 | 43 | 31 | Good edges. Splits big crowns, keeps light roofs, skips star-shaped palms (roundness filter). |
+| deepforest (patch 800) | 1166 | 43 | 40 | 77 (box) | Boxes only. At the default patch 400 it sees only crown fragments (median 12 m²); 800 fixes the scale. |
+| **detectree2** | 1115 | 41 | 45 | 69 | **Best visually.** Smooth outlines, big emergents and palms included, houses and clearings ignored. Misses some shaded crowns. **Default for notebooks 03/04.** |
 
-DeepForest at patch 800 and detectree2 agree closely on count (~44/ha) and cover (~45%), which is mild evidence that both are near the true top-canopy crown count.
+DeepForest at patch 800 and detectree2 agree closely on count (~42/ha) and cover (~40–45%), which is mild evidence that both are near the true top-canopy crown count.
 
 ### Decisions and fixes made along the way
-- **Demo area = 12 sample tiles** (123 m, 2 per site × forest class). Full-site runs weren't done. Rough CPU estimate for detectree2: ~55 s per tile, so ~4 h for Cahuita and ~7 h for Punta Uva.
+- **Demo area = 18 sample tiles** (123 m, 2 per site × forest class). Full-site runs weren't done. Rough CPU estimate for detectree2: ~55 s per tile, so ~4 h for Cahuita and ~7 h for Punta Uva.
 - **COG**: 512 px blocks plus overviews in `processed/` (~1.9 GB total). Random crop reads fell from 0.4–0.9 s to 0.02 s.
 - **detectree2 chips**: the tutorial setting (40 m chips + 30 m buffer) only produced 1 chip per 123 m tile, so the tiles' edges were never predicted. The fix reads 30 m of real surrounding imagery from the COG; that gives 25 chips per tile.
 - **detectree2 `predict_on_data`** defaults `out_folder` to a relative `predictions/` path, so it's now passed explicitly. `setup_cfg(out_dir=...)` keeps `train_outputs/` in `cache/`.
@@ -103,3 +103,13 @@ DeepForest at patch 800 and detectree2 agree closely on count (~44/ha) and cover
 - **SAM runs on CPU**; MPS wasn't tried. With `vit_b`, it takes ~1 min per tile.
 - **Shared code is in `src/caribbean_forest/`**: `io`, `tiles`, `crowns` (schema, `evaluate`, overlay plot) and `gps`. `crowns.py` and `gps.py` have `__main__` self-checks (`uv run python -m caribbean_forest.crowns`).
 - **Label templates are never overwritten**, and `00` reuses `processed/sample_tiles/index.gpkg` once it exists, so the stakeholder's labels always match the tiles.
+
+## Third site: Puerto Viejo – Punta Cocles (2026-12-12)
+
+- **Delivered:** `puertoViejo-puntaCocles12cm.tif`, 72219 × 37848 px at 0.12 m, EPSG:5367, striped, no overviews, **no 20 cm copy**. COG conversion took 154 s (1.19 GB); crop reads 0.79 s → 0.03 s.
+- **Different alpha convention.** Background is RGBA (240, 240, 240, 240) and edges are feathered with alpha 241–254; the other sites use 0/255. `alpha > 0` therefore marked the whole 39 km² bbox as valid. Fix: `io.valid(rgba)` = `alpha == 255`, now used everywhere (footprint, tile selection, EDA, watershed, gaps). Identical results for the old sites. Real footprint: 6.5 km².
+- **Tiles appended, not reselected.** `00_prepare_cog` adds tiles only for sites missing from `index.gpkg` (`select_tiles(only_sites=...)`), so the original 12 tiles, any labels drawn on them and the SAM/detectree2 caches stay valid. RNG is now seeded per site (`crc32(site)`), so adding a site never reshuffles another site's tiles.
+- The 6 new tiles were picked before the alpha fix, but all are 100% valid under `alpha == 255`, so they were kept.
+- **Thumbnails / footprint** for a 12 cm-only site come from its COG (`io.best_source`), not the 930 MB striped original. EDA crops now also read from the COGs.
+- Results on the new site (6 tiles): detectree2 304 crowns, SAM 547, DeepForest 374, watershed 914; 171 gaps. Per-method averages over all 18 tiles are in the comparison table above.
+- Full-site detectree2 estimate for Puerto Viejo (6.5 km² ≈ 430 tiles): ~6.5 h on CPU.

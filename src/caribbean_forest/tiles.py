@@ -1,11 +1,13 @@
 """Sample tiles: the demo area every method runs on and the stakeholder labels."""
+import zlib
+
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio
 from shapely.geometry import box
 
-from .io import CRS, LABELS, PROCESSED, best_source, footprint, load_layer, read_bounds, sites
+from .io import CRS, LABELS, PROCESSED, best_source, footprint, load_layer, read_bounds, sites, valid
 
 TILE_PX = 1024
 RES = 0.12
@@ -14,11 +16,16 @@ TILE_DIR = PROCESSED / "sample_tiles"
 INDEX = TILE_DIR / "index.gpkg"
 
 
-def select_tiles(per_class=2, min_valid=0.95, seed=0):
-    """Random tiles stratified by site x forest class (`Clase`), fully inside valid data."""
-    rng = np.random.default_rng(seed)
+def select_tiles(per_class=2, min_valid=0.95, seed=0, only_sites=None):
+    """Random tiles stratified by site x forest class (`Clase`), fully inside valid data.
+
+    only_sites: restrict to these sites, e.g. to append a newly delivered orthomosaic.
+    """
     rows = []
     for site in sites():
+        if only_sites is not None and site not in only_sites:
+            continue
+        rng = np.random.default_rng([seed, zlib.crc32(site.encode())])  # per-site: new sites don't reshuffle old ones
         fp = footprint(site)
         safe = fp.buffer(-TILE_M / 2)  # tile centres here keep the whole tile inside the footprint
         forest = load_layer("forest_2025", bbox=fp.bounds).clip(safe)
@@ -33,7 +40,7 @@ def select_tiles(per_class=2, min_valid=0.95, seed=0):
                 if any(tile.intersects(r["geometry"]) for r in rows):
                     continue
                 a, _ = read_bounds(best_source(site), tile.bounds)
-                if (a[3] > 0).mean() < min_valid:
+                if valid(a).mean() < min_valid:
                     continue
                 rows.append(dict(tile_id=f"{site}_{clase.replace(' ', '-')}_{picked}",
                                  site=site, forest_class=clase, geometry=tile))

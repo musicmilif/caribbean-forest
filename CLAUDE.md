@@ -33,11 +33,11 @@ Reference papers in `docs/`: DeepForest (Weinstein 2020), Detectree2 / Mask R-CN
 | `cahuita20cm.tif` | 0.20 m | 22173 × 20281 | downsampled copy |
 | `puntaUva-Manzanillo12cm.tif` | 0.12 m | 80555 × 25570 | **no nodata value set**, so mask with band 4 |
 | `puntaUva-Manzanillo20cm.tif` | 0.20 m | 48339 × 15344 | no nodata value set |
-| `puertoViejo-puntaCocles12cm.tif` | — | — | **missing**: only the `.aux.xml` is present; the stakeholder needs to send it |
+| `puertoViejo-puntaCocles12cm.tif` | 0.12 m | 72219 × 37848 | delivered 2026-12-12; no nodata; background is RGBA (240,240,240,240), so **valid = alpha == 255** (`io.valid`); **no 20 cm copy** |
 
 All orthomosaics share these properties:
 - **EPSG:5367** (CR05 / CRTM05, metres)
-- 4-band uint8 RGBA, where band 4 is the alpha mask
+- 4-band uint8 RGBA, where band 4 is the alpha mask (0/255, except Puerto Viejo: 240 = background, 255 = valid)
 - deflate compression
 - **striped layout (1-row blocks) with no overviews**, so random windowed reads are very slow. Before tiling or training, convert each file once to a tiled COG with overviews and write the result outside `data/`.
 

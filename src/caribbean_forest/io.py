@@ -63,12 +63,20 @@ def thumb(path, max_px=2000):
     return a, t
 
 
+def valid(rgba):
+    """Valid-pixel mask from the alpha band (band first).
+
+    Cahuita/Punta Uva use alpha 0/255; Puerto Viejo fills the background with RGBA (240,240,240,240)
+    and feathers edges with 241-254, so only alpha == 255 counts as valid everywhere.
+    """
+    return rgba[3] == 255
+
+
 def footprint(site):
     """Valid-data outline (from the decimated alpha band) as a shapely geometry in EPSG:5367."""
-    paths = sites()[site]
-    a, t = thumb(paths.get("20cm") or paths["12cm"])
-    valid = a[3] > 0
-    polys = [shape(g) for g, v in shapes(valid.astype("uint8"), mask=valid, transform=t) if v]
+    a, t = thumb(sites()[site].get("20cm") or best_source(site))
+    ok = valid(a)
+    polys = [shape(g) for g, v in shapes(ok.astype("uint8"), mask=ok, transform=t) if v]
     return gpd.GeoSeries(polys, crs=CRS).union_all()
 
 
