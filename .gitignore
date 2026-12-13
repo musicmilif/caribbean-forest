@@ -1,9 +1,10 @@
-data/
-.venv/
 __pycache__/
+.venv/
 .ipynb_checkpoints/
 cache/
-processed/
-outputs/
+data/
 labels/
 lightning_logs/
+outputs/
+papers/
+processed/
