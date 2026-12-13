@@ -1,0 +1,14 @@
+.gitignore
+  h_7cac0889b2f89d 2,5,8-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ec6bb0c077ce16cc4f6cc95d8dd5b008cd2973b1",
+  "prompts": {},
+  "humans": {
+    "h_7cac0889b2f89d": {
+      "author": "albert cheng <musicmilif@users.noreply.github.com>"
+    }
+  }
+}
